@@ -1,0 +1,22 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["src"],
+  "locale": "ro-RO",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form", "Scrollbar", "Toast"],
+  "ownership": {
+    "Form": "native",
+    "Scrollbar": "global",
+    "Toast": "authored"
+  },
+  "requiredCommands": ["unit", "premium"],
+  "commands": {
+    "unit": "npm test",
+    "premium": "npm run check"
+  },
+  "evidence": {
+    "failurePaths": "tests/storage.test.mjs",
+    "fullFlow": "tests/game-engine.test.mjs"
+  }
+}
+

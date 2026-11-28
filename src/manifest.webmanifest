@@ -1,0 +1,15 @@
+{
+  "name": "LUNA TA - Simulator financiar",
+  "short_name": "LUNA TA",
+  "description": "7 zile de alegeri, un buget de protejat ?i o regula 1-1-1.",
+  "lang": "ro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F0FF",
+  "theme_color": "#5145CD",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
+

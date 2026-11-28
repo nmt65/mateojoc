@@ -1,6 +1,6 @@
 # LUNA TA
 
-Simulator financiar educa?ional pentru elevi: 7 zile de alegeri, un buget de 1.800 lei ?i o regula 1-1-1 pe care elevul o poate folosi �n via?a reala.
+Simulator financiar educa?ional pentru elevi de gimnaziu ?i liceu: 7 zile de alegeri, un buget de 1.800 lei ?i o regula 1-1-1 pe care elevul o poate folosi �n via?a reala.
 
 ## Func?ii
 

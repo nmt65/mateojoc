@@ -1,5 +1,6 @@
-import { applyDecision, continueAfterFeedback, createInitialState, getDays, getModeConfig, getOutcome } from './game-engine.js';
+import { applyDecision, compareDecision, continueAfterFeedback, createInitialState, getDays, getDecisionCard, getModeConfig, getOutcome, getResolvedCard } from './game-engine.js';
 import { clearProgress, loadProgress, saveProgress } from './storage.js';
+import { openClock, secondsLeft } from './decision-clock.js';
 
 const $ = (selector) => document.querySelector(selector);
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 });
@@ -12,6 +13,7 @@ const els = {
   progress: $('#game-progress'), progressLabel: $('#progress-label'), progressPercent: $('#progress-percent'),
   dayBadge: $('#day-badge'), kicker: $('#card-kicker'), icon: $('#card-icon'),
   audience: $('#audience-pill'),
+  retryDecision: $('#retry-decision'),
   gameTitle: $('#game-title'), story: $('#card-story'), options: $('#decision-options'),
   feedback: $('#feedback-panel'), feedbackTitle: $('#feedback-title'), feedbackMessage: $('#feedback-message'),
   feedbackDelta: $('#feedback-delta'), continueButton: $('#continue-button'),
@@ -22,18 +24,64 @@ const els = {
   resultProtected: $('#result-protected'), resultImpulse: $('#result-impulse'), log: $('#decision-log'),
   ruleForm: $('#rule-form'), ruleTarget: $('#rule-target'), ruleLeak: $('#rule-leak'), ruleShield: $('#rule-shield'),
   ruleStatus: $('#rule-save-status'), print: $('#print-button'), toast: $('#toast-region'), install: $('#install-button'),
+  compareDay: $('#compare-day'), compareOption: $('#compare-option'), compareResult: $('#comparison-result'),
 };
 
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 let state = loadProgress(storage);
 let resolving = false;
 let installPrompt = null;
+let clockInterval = null;
+let expired = false;
+let announcedSecond = null;
+
+function stopClock() {
+  window.clearInterval(clockInterval);
+  clockInterval = null;
+}
+
+function tickClock() {
+  if (!state.clock || state.pendingFeedback || state.completed || !state.started) return;
+  const left = secondsLeft(state.clock);
+  $('#timer-value').textContent = `${left}s`;
+  $('#timer-fill').style.width = `${left / state.clock.seconds * 100}%`;
+  $('#decision-timer').classList.toggle('is-urgent', left <= 5);
+  if ((left === 10 || left === 5) && announcedSecond !== left) {
+    $('#timer-status').textContent = `Mai ai ${left} secunde.`;
+    announcedSecond = left;
+  }
+  if (left === 0 && !expired) {
+    expired = true;
+    stopClock();
+    els.game.classList.add('is-expired');
+    els.options.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    $('#timer-status').textContent = 'Timpul a expirat. Bugetul este neschimbat. Poți reîncerca.';
+    $('#timer-expired').hidden = false;
+    if (!els.resetDialog.open) $('#retry-decision').focus({ preventScroll: false });
+  }
+}
+
+function startClock() {
+  stopClock();
+  expired = false;
+  els.game.classList.remove('is-expired');
+  announcedSecond = null;
+  $('#timer-expired').hidden = true;
+  $('#timer-status').textContent = '';
+  const clock = openClock(state);
+  $('#decision-timer').hidden = !clock;
+  if (!clock) return;
+  state = { ...state, clock };
+  persist();
+  tickClock();
+  if (!expired) clockInterval = window.setInterval(tickClock, 250);
+}
 
 function focusHeading(selector) {
   const heading = $(selector);
   if (!heading) return;
   heading.setAttribute('tabindex', '-1');
-  requestAnimationFrame(() => heading.focus({ preventScroll: false }));
+  requestAnimationFrame(() => { heading.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); });
 }
 
 function showToast(message, critical = false) {
@@ -47,10 +95,12 @@ function showToast(message, critical = false) {
 
 function persist() {
   const saved = saveProgress(storage, state);
-  if (!saved) showToast('Jocul continua, dar progresul nu poate fi salvat pe acest dispozitiv.', true);
+  if (!saved) showToast('Jocul continuă, dar progresul nu poate fi salvat pe acest dispozitiv.', true);
 }
 
 function setScreen(name) {
+  stopClock();
+  document.body.dataset.screen = name;
   els.intro.hidden = name !== 'intro';
   els.game.hidden = name !== 'game';
   els.summary.hidden = name !== 'summary';
@@ -65,11 +115,11 @@ function updateBudget() {
   els.protected.textContent = formatMoney(state.protected);
   const ratio = Math.max(0, Math.min(100, (state.free / config.free) * 100));
   els.meter.style.width = `${ratio}%`;
-  els.meter.style.background = state.free < 0 ? '#b52e38' : state.free < 150 ? '#7a6100' : '#267a61';
+  els.meter.style.background = state.free < 0 ? '#b52e38' : state.free < config.tightThreshold ? '#7a6100' : '#267a61';
   els.meterTrack.setAttribute('aria-valuenow', String(Math.max(0, state.free)));
   els.meterTrack.setAttribute('aria-valuemax', String(config.free));
   els.meterTrack.setAttribute('aria-valuetext', `${formatMoney(state.free)} disponibili din ${formatMoney(config.free)}`);
-  els.budgetStatus.textContent = state.free < 0 ? 'deficit' : state.free < config.tightThreshold ? 'aten?ie' : '�n plan';
+  els.budgetStatus.textContent = state.free < 0 ? 'deficit' : state.free < config.tightThreshold ? 'atenție' : 'în plan';
 }
 
 function renderOption(option, index) {
@@ -77,18 +127,16 @@ function renderOption(option, index) {
   button.type = 'button';
   button.className = 'option-button';
   button.dataset.optionId = option.id;
-  const costLabel = option.cost ? `-${formatMoney(option.cost)}` : '0 lei azi';
+  const costLabel = option.cost < 0 ? `+${formatMoney(Math.abs(option.cost))}` : option.cost ? `−${formatMoney(option.cost)}` : option.goalTransfer ? `→ ${formatMoney(option.goalTransfer)} țintă` : '0 lei azi';
   const key = document.createElement('span');
   key.className = 'option-key';
   key.setAttribute('aria-hidden', 'true');
-  key.textContent = String(index + 1);
+  key.textContent = ['A', 'B', 'C'][index];
   const copy = document.createElement('span');
   copy.className = 'option-copy';
   const title = document.createElement('strong');
-  title.textContent = option.short;
-  const label = document.createElement('span');
-  label.textContent = option.label;
-  copy.append(title, label);
+  title.textContent = option.label;
+  copy.append(title);
   const cost = document.createElement('span');
   cost.className = 'option-cost';
   cost.textContent = costLabel;
@@ -99,20 +147,39 @@ function renderOption(option, index) {
 
 function renderGame() {
   setScreen('game');
-  const days = getDays(state.mode);
+  $('.budget-panel').open = false;
+  els.game.classList.remove('has-feedback');
+  els.game.classList.remove('is-expired');
+  const days = getDays(state.mode, state.seed);
   els.feedback.hidden = true;
   els.options.hidden = false;
-  const card = state.pendingFeedback ? days[state.day - 1] : days[state.day];
+  const card = getResolvedCard(state);
   if (!card) return renderSummary();
   const current = card.day;
+  $('#day-route').replaceChildren(...days.map((day) => {
+    const item = document.createElement('li');
+    item.className = day.day < current ? 'route-done' : day.day === current ? 'route-current' : '';
+    if (day.day === current) item.setAttribute('aria-current', 'step');
+    const number = document.createElement('span');
+    number.textContent = day.day < current ? '✓' : String(day.day).padStart(2, '0');
+    const label = document.createElement('span');
+    label.textContent = `Ziua ${day.day}`;
+    item.append(number, label);
+    return item;
+  }));
   els.progress.value = current;
   els.progress.max = days.length;
   els.progressLabel.textContent = `Ziua ${current} din ${days.length}`;
   els.progressPercent.textContent = `${Math.round((current / days.length) * 100)}%`;
   els.dayBadge.textContent = `ZIUA ${current}`;
+  const chapter = current <= 7 ? 'ÎȚI SETEZI RITMUL' : current <= 14 ? 'PUȚIN, DAR REPETAT' : current <= 21 ? 'ALEGERILE SE ÎNTORC' : current <= 28 ? 'PRESIUNE ȘI NEPREVĂZUT' : 'ÎNCHIZI LUNA';
+  $('#chapter-label').textContent = chapter;
   els.audience.textContent = getModeConfig(state.mode).label.toUpperCase();
   els.kicker.textContent = card.kicker;
   els.icon.textContent = card.emoji;
+  $('#scene-emoji').textContent = card.emoji;
+  $('#scene-label').textContent = card.title;
+  $('#scene-art').dataset.scene = card.id;
   els.gameTitle.textContent = card.title;
   els.story.textContent = card.story;
   els.options.replaceChildren(...card.options.map(renderOption));
@@ -121,28 +188,37 @@ function renderGame() {
     const option = card.options.find((item) => item.id === state.pendingFeedback);
     if (option) return showFeedback(option, false);
   }
-  focusHeading('#game-title');
+  startClock();
+  if (!expired) focusHeading('#game-title');
 }
 
 function showFeedback(option, shouldFocus = true) {
+  stopClock();
+  $('#decision-timer').hidden = true;
+  $('#timer-expired').hidden = true;
   els.options.querySelectorAll('button').forEach((button) => { button.disabled = true; });
   els.options.hidden = true;
   els.feedback.hidden = false;
+  els.game.classList.add('has-feedback');
   els.feedbackTitle.textContent = option.short;
   els.feedbackMessage.textContent = option.message;
   const parts = [];
   if (option.category === 'want' || option.category === 'need') parts.push(`Bani liberi: -${formatMoney(option.cost)}`);
-  if (option.category === 'goal') parts.push(`?inta: -${formatMoney(option.cost)}`);
-  if (option.protected) parts.push(`Bani proteja?i: +${formatMoney(option.protected)}`);
-  if (!parts.length) parts.push('Bugetul nu se schimba azi.');
-  els.feedbackDelta.textContent = parts.join(' � ');
-  els.continueButton.textContent = state.completed ? 'Vad rezultatul' : `Trec la ziua ${state.day + 1}`;
+  if (option.category === 'goal') parts.push(`Țintă: -${formatMoney(option.cost)}`);
+  if (option.category === 'income') parts.push(`Bani liberi: +${formatMoney(Math.abs(option.cost))}`);
+  if (option.goalTransfer) parts.push(`Mutat spre țintă: ${formatMoney(Math.min(Math.max(0, state.free + option.goalTransfer), option.goalTransfer))}`);
+  if (option.protected) parts.push(`Bani protejați: +${formatMoney(option.protected)}`);
+  if (!parts.length) parts.push('Bugetul nu se schimbă azi.');
+  els.feedbackDelta.textContent = parts.join(' · ');
+  els.continueButton.textContent = state.completed ? 'Văd rezultatul' : `Trec la ziua ${state.day + 1}`;
   updateBudget();
-  if (shouldFocus) requestAnimationFrame(() => els.feedback.focus({ preventScroll: false }));
+  if (shouldFocus) requestAnimationFrame(() => { els.feedback.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); });
 }
 
 function choose(option) {
-  if (resolving) return;
+  if (resolving || state.pendingFeedback || expired) return;
+  if (state.mode === 'liceu' && state.clock && secondsLeft(state.clock) === 0) { tickClock(); return; }
+  stopClock();
   resolving = true;
   const next = applyDecision(state, option.id);
   if (next === state) { resolving = false; return; }
@@ -154,7 +230,7 @@ function choose(option) {
 
 function renderSummary() {
   setScreen('summary');
-  const days = getDays(state.mode);
+  const days = getDays(state.mode, state.seed);
   const outcome = getOutcome(state);
   els.outcomeTitle.textContent = outcome.title.replace('Buget ', '').toUpperCase();
   els.outcomeDescription.textContent = outcome.description;
@@ -177,7 +253,42 @@ function renderSummary() {
   els.ruleTarget.value = state.rule.target;
   els.ruleLeak.value = state.rule.leak;
   els.ruleShield.value = state.rule.shield;
+  renderComparison();
   focusHeading('#summary-title');
+}
+
+function renderComparison() {
+  els.compareDay.replaceChildren(...state.decisions.map((decision, index) => {
+    const item = document.createElement('option');
+    item.value = String(index);
+    item.textContent = `Ziua ${index + 1} · ${getDays(state.mode, state.seed)[index].title}`;
+    return item;
+  }));
+  const updateOptions = () => {
+    const index = Number(els.compareDay.value || 0);
+    const original = state.decisions[index];
+    const current = getDecisionCard(state, index);
+    if (!current) return;
+    els.compareOption.replaceChildren(...current.options.filter((item) => item.id !== original.optionId).map((choice) => {
+      const node = document.createElement('option');
+      node.value = choice.id;
+      node.textContent = choice.label;
+      return node;
+    }));
+    updateComparison();
+  };
+  const updateComparison = () => {
+    const index = Number(els.compareDay.value || 0);
+    const alternative = compareDecision(state, index, els.compareOption.value);
+    if (!alternative) { els.compareResult.textContent = 'Alege o alternativă pentru comparație.'; return; }
+    const moneyDelta = (alternative.free + alternative.goal) - (state.free + state.goal);
+    const sign = moneyDelta > 0 ? '+' : '';
+    const result = getOutcome(alternative);
+    els.compareResult.textContent = `Cu această alegere ai fi încheiat cu ${formatMoney(alternative.free + alternative.goal)} (${sign}${formatMoney(moneyDelta)} față de traseul tău), iar bugetul ar fi fost ${result.status}.`;
+  };
+  els.compareDay.onchange = updateOptions;
+  els.compareOption.onchange = updateComparison;
+  updateOptions();
 }
 
 function render() {
@@ -188,7 +299,9 @@ function render() {
 }
 
 function startGame(mode) {
-  state = { ...createInitialState(mode), started: true };
+  const random = new Uint32Array(1);
+  crypto.getRandomValues(random);
+  state = { ...createInitialState(mode, random[0] || 1), started: true, extraTime: $('#extra-time').checked };
   persist();
   renderGame();
 }
@@ -200,14 +313,13 @@ function resetGame() {
   setScreen('intro');
   window.scrollTo({ top: 0, behavior: 'auto' });
   focusHeading('#intro-title');
-  showToast('Jocul a fost reluat de la �nceput.');
 }
 
 function validateRuleField(input) {
   const error = $(`#${input.id.replace('rule-', '')}-error`);
   const valid = input.value.trim().length >= 3;
   input.setAttribute('aria-invalid', String(!valid));
-  error.textContent = valid ? '' : 'Scrie cel pu?in 3 caractere ca regula sa poata fi folosita.';
+  error.textContent = valid ? '' : 'Scrie cel puțin 3 caractere ca regula să poată fi folosită.';
   error.hidden = valid;
   return valid;
 }
@@ -218,17 +330,24 @@ function saveRule(event) {
   const results = fields.map(validateRuleField);
   if (results.includes(false)) {
     fields[results.indexOf(false)].focus();
-    els.ruleStatus.textContent = 'Completeaza cele trei par?i ale regulii.';
+    els.ruleStatus.textContent = 'Completează cele trei părți ale regulii.';
     els.ruleStatus.classList.add('is-error');
     return;
   }
   state = { ...state, rule: { target: els.ruleTarget.value.trim(), leak: els.ruleLeak.value.trim(), shield: els.ruleShield.value.trim() } };
   persist();
-  els.ruleStatus.textContent = 'Regula ta este salvata pe acest dispozitiv.';
+  els.ruleStatus.textContent = 'Regula ta este salvată pe acest dispozitiv.';
   els.ruleStatus.classList.remove('is-error');
 }
 
 els.modeGimnaziu.addEventListener('click', () => startGame('gimnaziu'));
+els.retryDecision.addEventListener('click', () => {
+  if (!expired || state.pendingFeedback || state.completed) return;
+  state = { ...state, clock: null };
+  renderGame();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tickClock(); });
+window.addEventListener('pageshow', () => tickClock());
 els.modeLiceu.addEventListener('click', () => startGame('liceu'));
 els.continueButton.addEventListener('click', () => {
   state = continueAfterFeedback(state);
@@ -243,7 +362,7 @@ els.ruleForm.addEventListener('submit', saveRule);
 }));
 els.print.addEventListener('click', () => window.print());
 
-[els.modeGimnaziu, els.modeLiceu, els.reset, els.continueButton, els.print, els.cancelReset, els.confirmReset].forEach((button) => { button.disabled = false; });
+[els.modeGimnaziu, els.modeLiceu, els.reset, els.continueButton, els.print, els.cancelReset, els.confirmReset, els.retryDecision].forEach((button) => { button.disabled = false; });
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
@@ -263,4 +382,3 @@ if ('serviceWorker' in navigator) {
 }
 
 render();
-

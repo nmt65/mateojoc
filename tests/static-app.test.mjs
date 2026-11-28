@@ -13,9 +13,9 @@ test('static app exposes the complete game shell and PWA assets', async () => {
   for (const id of ['mode-gimnaziu', 'mode-liceu']) assert.match(html, new RegExp(`id=["']${id}["']`));
   assert.match(html, /LUNA TA/);
   assert.match(html, /Gimnaziu \+ Liceu/);
-  assert.match(html, /Alex ?i Mara/);
+  assert.match(html, /Alex și Mara/);
   assert.match(html, /Regula 1-1-1/);
-  assert.match(html, /assets\/hero-budget\.webp/);
+  for (const id of ['day-route', 'decision-timer', 'timer-value', 'retry-decision', 'extra-time']) assert.match(html, new RegExp(`id="${id}"`));
   assert.match(html, /aria-labelledby="progress-label"/);
   assert.match(html, /role="progressbar"/);
   assert.match(css, /prefers-reduced-motion/);
@@ -33,4 +33,3 @@ test('production code avoids native dialogs and fake links', async () => {
   assert.doesNotMatch(joined, /(?:window\.)?(?:alert|confirm|prompt)\s*\(/);
   assert.doesNotMatch(joined, /href=["']#["']/);
 });
-

@@ -1,45 +1,44 @@
-# LUNA TA - design de produs
+# LUNA TA — design de produs
 
-## Inten?ie
+## Intenție
 
-Transformam materialul FIN-HUB ?tefan �ntr-o experien?a web completa pentru elevi de gimnaziu ?i liceu. Jocul trebuie sa faca vizibila diferen?a dintre bani disponibili, bani rezerva?i ?i nevoi, fara note, clasamente sau colectare de date personale.
+Transformăm materialul FIN-HUB Ștefan într-o experiență web completă pentru elevi de gimnaziu și liceu. Jocul trebuie să facă vizibilă diferența dintre bani disponibili, bani rezervați și nevoi, fără note, clasamente sau colectare de date personale.
 
 ## Obiective
 
-- O runda completa �n 7 zile/carduri, cu alegeri ,cumpar acum", ,a?tept 24h" ?i ,renun?".
-- Bugetul lui Andrei porne?te de la 1.800 lei, acopera 730 lei nevoi ?i protejeaza 300 lei pentru laptop.
-- Fiecare alegere are efect imediat ?i explicat, iar cardul anterior nu mai poate fi revazut �n timpul rundei.
-- La final: diagnostic de buget, profil al impulsivita?ii, economii ob?inute prin pauza ?i regula personala 1-1-1.
-- Progresul se salveaza doar �n browser ?i aplica?ia poate func?iona offline dupa prima deschidere.
+- O rundă completă în 7 zile/carduri, cu alegeri „cumpăr acum”, „aștept 24h” și „renunț”.
+- Bugetul lui Andrei pornește de la 1.800 lei, acoperă 730 lei nevoi și protejează 300 lei pentru laptop.
+- Fiecare alegere are efect imediat și explicat, iar cardul anterior nu mai poate fi revăzut în timpul rundei.
+- La final: diagnostic de buget, profil al impulsivității, economii obținute prin pauză și regula personală 1-1-1.
+- Progresul se salvează doar în browser și aplicația poate funcționa offline după prima deschidere.
 
 ## Non-obiective
 
-- Nu cerem nume real, cont, e-mail, venituri personale sau dovezi de cumparare.
-- Nu procesam pla?i ?i nu conectam servicii bancare.
-- Nu prezentam scorul drept evaluare psihologica sau dovada de impact cauzal.
+- Nu cerem nume real, cont, e-mail, venituri personale sau dovezi de cumpărare.
+- Nu procesăm plăți și nu conectăm servicii bancare.
+- Nu prezentăm scorul drept evaluare psihologică sau dovadă de impact cauzal.
 
-## Abordari analizate
+## Abordări analizate
 
-1. Aplica?ie statica PWA pe GitHub + Vercel - aleasa. Este rapida, sigura pentru minori, poate fi distribuita prin link/QR ?i func?ioneaza fara backend.
-2. Aplica?ie cu autentificare ?i baza de date - respinsa pentru pilot; ar introduce date personale ?i administrare fara a �mbunata?i jocul de baza.
-3. Formular liniar - respins; nu ofera senza?ia de joc, consecin?ele vizuale ?i ritmul de 7 zile.
+1. Aplicație statică PWA pe GitHub + Vercel — aleasă. Este rapidă, sigură pentru minori, poate fi distribuită prin link/QR și funcționează fără backend.
+2. Aplicație cu autentificare și bază de date — respinsă pentru pilot; ar introduce date personale și administrare fără a îmbunătăți jocul de bază.
+3. Formular liniar — respins; nu oferă senzația de joc, consecințele vizuale și ritmul de 7 zile.
 
-## Experien?a
+## Experiență
 
-Ecranul de start explica pe scurt miza ?i arata bugetul �mpar?it �n trei ,plicuri". In joc, un singur card ocupa centrul ecranului; op?iunile sunt butoane mari, cu efectele financiare afi?ate �nainte de confirmare. Dupa alegere apare o explica?ie scurta ?i se trece la urmatoarea zi. La final, elevul completeaza ?inta, scurgerea ?i fraza-scut, apoi poate tipari/salva fi?a.
+Ecranul de start explică pe scurt miza și arată bugetul împărțit în trei „plicuri”. În joc, un singur card ocupă centrul ecranului; opțiunile sunt butoane mari, cu efectele financiare afișate înainte de confirmare. După alegere apare o explicație scurtă și se trece la următoarea zi. La final, elevul completează ținta, scurgerea și fraza-scut, apoi poate tipări/salva fișa.
 
-## Identitate vizuala
+## Identitate vizuală
 
-Interfa?a porne?te din obiectele reale ale jocului: plicuri, bonuri, carduri ?i ?tampile. Paleta folose?te indigo-cerneala, galben de eviden?iator, coral pentru risc, menta pentru rezerva ?i alb de h�rtie. Semnatura vizuala este ,bonul viu": bugetul curent se comporta ca un bon care se actualizeaza dupa fiecare decizie. Tonul este prietenos, dar nu infantil.
+Interfața pornește din obiectele reale ale jocului: plicuri, bonuri, carduri și ștampile. Paleta folosește indigo-cerneală, galben de evidențiator, coral pentru risc, mentă pentru rezervă și alb de hârtie. Semnătura vizuală este „bonul viu”: bugetul curent se comportă ca un bon care se actualizează după fiecare decizie. Tonul este prietenos, dar nu infantil.
 
-## Constr�ngeri
+## Constrângeri
 
-- Rom�na, lei, mobil-first, WCAG 2.2 AA.
-- Fara dependen?e runtime ?i fara resurse externe necesare dupa prima �ncarcare.
-- Starea locala invalida sau veche este ignorata �n siguran?a.
-- Reducerea mi?carii ?i imprimarea fi?ei finale sunt suportate.
+- Română, lei, mobil-first, WCAG 2.2 AA.
+- Fără dependențe runtime și fără resurse externe necesare după prima încărcare.
+- Starea locală invalidă sau veche este ignorată în siguranță.
+- Reducerea mișcării și imprimarea fișei finale sunt suportate.
 
-## Decizii lasate implementarii
+## Decizii lăsate implementării
 
-Ordinea exacta a cardurilor, microcopy-ul explica?iilor ?i pragurile diagnosticului pot fi ajustate at�ta timp c�t pastreaza aritmetica exemplului ?i nu transforma rezultatul �ntr-o nota.
-
+Ordinea exactă a cardurilor, microcopy-ul explicațiilor și pragurile diagnosticului pot fi ajustate atâta timp cât păstrează aritmetica exemplului și nu transformă rezultatul într-o notă.

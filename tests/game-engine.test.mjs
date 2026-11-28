@@ -7,6 +7,7 @@ import {
   createInitialState,
   getOutcome,
   getDays,
+  getResolvedCard,
   validateState,
 } from '../src/game-engine.js';
 
@@ -19,12 +20,12 @@ test('initial state matches the fictional student budget from the brief', () => 
   assert.equal(state.day, 0);
 });
 
-test('middle-school mode uses a smaller budget and simpler seven-day path', () => {
+test('middle-school mode uses a smaller budget and a complete 30-day path', () => {
   const state = createInitialState('gimnaziu');
   assert.equal(state.total, 300);
   assert.equal(state.free, 100);
   assert.equal(state.goal, 80);
-  assert.equal(getDays('gimnaziu').length, 7);
+  assert.equal(getDays('gimnaziu').length, 30);
   const chosen = applyDecision(state, 'gym-snack-small');
   assert.equal(chosen.free, 93);
   assert.equal(chosen.protected, 8);
@@ -94,11 +95,24 @@ test('feedback survives reload until the player explicitly continues', () => {
 });
 
 test('at least one legal path reaches the deficit outcome', () => {
-  const path = ['friends-buy', 'headphones-buy', 'subscription-keep', 'snack-buy', 'game-buy', 'delivery-fast', 'surprise-pay'];
-  const state = path.reduce((current, optionId) => continueAfterFeedback(applyDecision(current, optionId)), createInitialState());
+  let state = createInitialState();
+  while (!state.completed) {
+    const current = getResolvedCard(state);
+    state = continueAfterFeedback(applyDecision(state, current.options[0].id));
+  }
   assert.equal(state.completed, true);
   assert.ok(state.free < 0);
   assert.equal(getOutcome(state).status, 'deficitar');
+});
+
+test('randomized order is stable for a saved seed and changes between seeds', () => {
+  const first = getDays('liceu', 12345).map((day) => day.id);
+  const again = getDays('liceu', 12345).map((day) => day.id);
+  const other = getDays('liceu', 67890).map((day) => day.id);
+  assert.deepEqual(first, again);
+  assert.notDeepEqual(first, other);
+  assert.equal(first.length, 30);
+  assert.equal(new Set(first).size, 30);
 });
 
 test('outcome distinguishes balanced, tight, and deficit budgets', () => {
@@ -115,4 +129,3 @@ test('validation rejects corrupt or impossible persisted state', () => {
   assert.equal(validateState({ ...createInitialState(), rule: { target: '<img onerror=alert(1)>', leak: '', shield: '' } }), false);
   assert.equal(validateState(createInitialState()), true);
 });
-

@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Publicarea unei aplica?ii web educa?ionale complete, mobile-first, care simuleaza 7 zile de decizii financiare ?i produce o fi?a finala 1-1-1.
+**Goal:** Publicarea unei aplicații web educaționale complete, mobile-first, care simulează 7 zile de decizii financiare și produce o fișă finală 1-1-1.
 
-**Architecture:** Aplica?ie statica modulara: un motor pur de joc, un strat sigur de persisten?a locala ?i o interfa?a cu rutare prin stari. Sursa este publicata pe GitHub, iar PWA-ul este distribuit prin Vercel; nu exista backend sau date personale.
+**Architecture:** Aplicație statică modulară: un motor pur de joc, un strat sigur de persistență locală și o interfață cu rutare prin stări. Sursa este publicată pe GitHub, iar PWA-ul este distribuit prin Vercel; nu există backend sau date personale.
 
 **Tech Stack:** HTML semantic, CSS, JavaScript ES modules, Node test runner, Service Worker, Web App Manifest.
 
@@ -12,19 +12,19 @@
 
 ## Global Constraints
 
-- Limba rom�na ?i moneda RON.
-- Buget ini?ial 1.800 lei; nevoi 730 lei; ?inta 300 lei; bani liberi 770 lei.
-- Progres doar �n localStorage, tratat defensiv.
-- WCAG 2.2 AA, tastatura, reduced motion, print.
-- Nicio dependen?a runtime ?i nicio colectare de PII.
+- Limba română și moneda RON.
+- Buget inițial 1.800 lei; nevoi 730 lei; țintă 300 lei; bani liberi 770 lei.
+- Progres doar în localStorage, tratat defensiv.
+- WCAG 2.2 AA, tastatură, reduced motion, print.
+- Nicio dependență runtime și nicio colectare de PII.
 
 ## Review Focus
 
-- Stare salvata corupta: aplica?ia revine la starea ini?iala.
-- Re�ncarcare la mijlocul jocului: ziua ?i bugetul se pastreaza.
-- Dublu click pe alegere: o singura tranzac?ie.
-- Buget sub zero: diagnosticul devine ,deficitar", fara valori imposibile.
-- Imprimare pe mobil/desktop: fi?a finala ram�ne lizibila.
+- Stare salvată coruptă: aplicația revine la starea inițială.
+- Reîncărcare la mijlocul jocului: ziua și bugetul se păstrează.
+- Dublu click pe alegere: o singură tranzacție.
+- Buget sub zero: diagnosticul devine „deficitar”, fără valori imposibile.
+- Imprimare pe mobil/desktop: fișa finală rămâne lizibilă.
 
 ---
 
@@ -37,12 +37,12 @@
 **Interfaces:**
 - Produces: `createInitialState()`, `applyDecision(state, optionId)`, `getOutcome(state)`, `validateState(value)`.
 
-- [ ] Scrie testele pentru aritmetica ini?iala, cele trei tipuri de alegere, evenimentul neprevazut, diagnosticul final ?i starea corupta.
-- [ ] Ruleaza `node --test` ?i verifica e?ecul din cauza modulului lipsa.
-- [ ] Implementeaza motorul minim care trece testele.
-- [ ] Ruleaza `node --test` ?i verifica toate testele.
+- [ ] Scrie testele pentru aritmetica inițială, cele trei tipuri de alegere, evenimentul neprevăzut, diagnosticul final și starea coruptă.
+- [ ] Rulează `node --test` și verifică eșecul din cauza modulului lipsă.
+- [ ] Implementează motorul minim care trece testele.
+- [ ] Rulează `node --test` și verifică toate testele.
 
-### Task 2: Persisten?a ?i PWA
+### Task 2: Persistență și PWA
 
 **Files:**
 - Create: `src/storage.js`
@@ -53,12 +53,12 @@
 **Interfaces:**
 - Produces: `loadProgress(storage)`, `saveProgress(storage, state)`, `clearProgress(storage)`.
 
-- [ ] Scrie testele pentru salvare, �ncarcare ?i fallback la erori de stocare.
-- [ ] Ruleaza testele ?i observa e?ecul corect.
-- [ ] Implementeaza stratul de persisten?a ?i activele PWA.
-- [ ] Ruleaza suita completa.
+- [ ] Scrie testele pentru salvare, încărcare și fallback la erori de stocare.
+- [ ] Rulează testele și observă eșecul corect.
+- [ ] Implementează stratul de persistență și activele PWA.
+- [ ] Rulează suita completă.
 
-### Task 3: Interfa?a completa
+### Task 3: Interfața completă
 
 **Files:**
 - Create: `dist/index.html`
@@ -68,22 +68,21 @@
 - Create: `UX-CONTRACT.md`
 
 **Interfaces:**
-- Consumes: motorul financiar ?i persisten?a.
-- Produces: onboarding, joc 7 zile, feedback, rezumat, regula 1-1-1, reset accesibil ?i print.
+- Consumes: motorul financiar și persistența.
+- Produces: onboarding, joc 7 zile, feedback, rezumat, regula 1-1-1, reset accesibil și print.
 
-- [ ] Creeaza un test structural pentru elementele ?i textele critice.
-- [ ] Ruleaza testul ?i verifica e?ecul.
-- [ ] Implementeaza interfa?a ?i copiaza modulele testate �n pachetul static.
-- [ ] Verifica tastatura, focusul, viewport mobil, reduced motion ?i print.
+- [ ] Creează un test structural pentru elementele și textele critice.
+- [ ] Rulează testul și verifică eșecul.
+- [ ] Implementează interfața și copiază modulele testate în pachetul static.
+- [ ] Verifică tastatura, focusul, viewport mobil, reduced motion și print.
 
-### Task 4: Verificare ?i publicare
+### Task 4: Verificare și publicare
 
 **Files:**
 - Create: `vercel.json`
 - Create: `premium-ui.json`
 
-- [ ] Ruleaza testele, auditul UI strict ?i verificarile anti-pattern.
-- [ ] Testeaza fluxul complet �ntr-un browser real la desktop ?i mobil.
-- [ ] Publica sursa �n repository-ul GitHub `nmt65/mateojoc`.
-- [ ] Importa repository-ul �n Vercel, confirma deployment-ul ?i deschide URL-ul rezultat.
-
+- [ ] Rulează testele, auditul UI strict și verificările anti-pattern.
+- [ ] Testează fluxul complet într-un browser real la desktop și mobil.
+- [ ] Publică sursa în repository-ul GitHub `nmt65/mateojoc`.
+- [ ] Importă repository-ul în Vercel, confirmă deployment-ul și deschide URL-ul rezultat.

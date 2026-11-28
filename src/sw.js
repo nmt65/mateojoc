@@ -1,5 +1,7 @@
 const CACHE_NAME = 'luna-ta-__BUILD_ID__';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './game-engine.js', './storage.js', './manifest.webmanifest', './icon.svg', './assets/hero-budget.webp'];
+const ASSET_BASE = '__ASSET_BASE__';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg',
+  ...['styles.css', 'app.js', 'decision-clock.js', 'game-engine.js', 'storage.js', 'icon.svg', 'assets/coin-mascot-zine.webp'].map(file => ASSET_BASE + file)];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -17,9 +19,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-    if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone()));
+  event.respondWith(caches.open(CACHE_NAME).then(async cache => {
+    const cached = await cache.match(event.request);
+    if (cached) return cached;
+    const response = await fetch(event.request);
+    if (response.ok) await cache.put(event.request, response.clone());
     return response;
-  })));
+  }));
 });
-

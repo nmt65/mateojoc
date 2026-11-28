@@ -3,113 +3,90 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#5145CD">
-    <meta name="description" content="LUNA TA - joc financiar interactiv pentru elevi de gimnaziu ?i liceu: 7 zile de alegeri ?i un buget de protejat.">
-    <title>LUNA TA - Simulator financiar</title>
+    <meta name="theme-color" content="#171513">
+    <meta name="description" content="LUNA TA — joc financiar interactiv pentru elevi de gimnaziu și liceu: 30 de zile de alegeri și un buget de protejat.">
+    <title>LUNA TA — Simulator financiar</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#main">Sari la con?inut</a>
+    <a class="skip-link" href="#main">Sari la conținut</a>
     <div class="site-shell" id="app">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="LUNA TA - pagina de �nceput">
-          <span class="brand-mark" aria-hidden="true">L</span>
-          <span><strong>LUNA TA</strong><small>FIN-HUB ?TEFAN</small></span>
+        <a class="brand" href="./" aria-label="LUNA TA — pagina de început">
+          <span class="brand-label">C · MONEY ZINE</span><span class="brand-title"><strong>LUNA TA</strong><i aria-hidden="true">✦</i></span><small>FIN-HUB ȘTEFAN</small>
         </a>
         <div class="topbar-actions">
-          <button class="button button-ghost install-button" id="install-button" type="button" hidden disabled>Instaleaza</button>
-          <button class="icon-button" id="reset-button" type="button" aria-label="Reia jocul de la �nceput" title="Reia jocul" disabled>?</button>
+          <button class="button button-ghost install-button" id="install-button" type="button" hidden disabled>Instalează</button>
+          <button class="icon-button" id="reset-button" type="button" aria-label="Reia jocul de la început" title="Reia jocul" disabled>↻</button>
         </div>
       </header>
 
       <main id="main" tabindex="-1">
         <section class="screen intro-screen" id="intro-screen" aria-labelledby="intro-title">
           <div class="intro-copy">
-            <p class="eyebrow">Gimnaziu + Liceu � 7 zile � 1.800 lei</p>
-            <h1 id="intro-title">Unde se duc banii c�nd <mark>decizi �n graba?</mark></h1>
-            <p class="lede">Alege nivelul potrivit. Ambele jocuri au 7 situa?ii scurte ?i te �nva?a aceea?i idee: opre?te-te, compara ?i protejeaza ce conteaza.</p>
-            <div class="mode-picker" aria-labelledby="mode-title">
-              <h2 id="mode-title">Alege jocul tau</h2>
-              <button class="mode-card mode-card-junior" id="mode-gimnaziu" type="button" disabled>
-                <span class="mode-tag">GIMNAZIU</span>
-                <strong>Varianta simpla</strong>
-                <span>300 lei � texte scurte � exemple de zi cu zi</span>
-                <b>Incep jocul <span aria-hidden="true"></span></b>
-              </button>
-              <button class="mode-card mode-card-senior" id="mode-liceu" type="button" disabled>
-                <span class="mode-tag">LICEU</span>
-                <strong>Varianta completa</strong>
-                <span>1.800 lei � alegeri mai complexe � plan lunar</span>
-                <b>Incep jocul <span aria-hidden="true"></span></b>
-              </button>
-            </div>
-            <p class="privacy-note"><span aria-hidden="true">?</span> Fara cont. Fara date personale. Progresul ram�ne pe dispozitiv.</p>
+            <p class="eyebrow">30 DE ZILE. UN BUGET. ALEGERILE TALE.</p>
+            <h1 id="intro-title">O lună.<br><mark>Pe banii tăi.</mark></h1>
+            <p class="lede">Ieșiri, oferte, surprize. Ce faci când totul pare că merită?</p>
           </div>
-
-          <figure class="intro-art" aria-hidden="true">
-            <img src="./assets/hero-budget.webp" alt="" width="1586" height="992">
-          </figure>
-
-          <aside class="budget-receipt intro-receipt" aria-label="Bugetul ini?ial fictiv pentru Alex ?i Mara">
-            <div class="receipt-pin" aria-hidden="true"></div>
-            <p class="receipt-kicker">Buget fictiv / Alex ?i Mara, elevi</p>
-            <div class="receipt-total"><span>DOUA TRASEE</span><strong>aceea?i idee</strong></div>
-            <div class="receipt-line"><span>Gimnaziu</span><b>300 lei</b></div>
-            <div class="receipt-line"><span>Liceu</span><b>1.800 lei</b></div>
-            <div class="receipt-line receipt-emphasis"><span>Zile de joc</span><b>7 + 7</b></div>
-            <p class="receipt-foot">Nu c�?tiga cine pastreaza cei mai mul?i bani. C�?tiga cine poate explica ce a ales ?i de ce.</p>
-          </aside>
-
-          <div class="how-it-works" aria-labelledby="how-title">
-            <h2 id="how-title">Cum func?ioneaza</h2>
-            <ol>
-              <li><span aria-hidden="true">01</span><div><strong>Vezi situa?ia</strong><p>O oferta, o presiune sau un neprevazut.</p></div></li>
-              <li><span aria-hidden="true">02</span><div><strong>Alegi</strong><p>Cumperi, a?tep?i 24h sau renun?i.</p></div></li>
-              <li><span aria-hidden="true">03</span><div><strong>Vezi efectul</strong><p>Bonul bugetului se actualizeaza imediat.</p></div></li>
-            </ol>
+          <div class="game-art" id="intro-art" aria-hidden="true"></div>
+          <div class="mode-picker" aria-labelledby="mode-title">
+            <h2 id="mode-title">Alege provocarea</h2>
+            <button class="mode-card mode-card-senior" id="mode-liceu" type="button" disabled>
+              <span class="mode-symbol" aria-hidden="true">ϟ</span><span class="mode-copy"><strong>Liceu</strong><span>30 zile · 1.800 lei · 20s / decizie</span></span><b aria-hidden="true">→</b>
+            </button>
+            <button class="mode-card mode-card-junior" id="mode-gimnaziu" type="button" disabled>
+              <span class="mode-symbol" aria-hidden="true">✦</span><span class="mode-copy"><strong>Gimnaziu</strong><span>30 zile · 300 lei · fără cronometru</span></span><b aria-hidden="true">→</b>
+            </button>
+            <details class="play-settings"><summary>Reguli și opțiuni de joc</summary><label class="time-setting"><input type="checkbox" id="extra-time"> Timp extins la Liceu: 200 secunde / decizie</label><p>La zero poți reîncerca situația. Bugetul rămâne neschimbat. Alex și Mara folosesc bani fictivi în ambele trasee.</p><p>Gimnaziu + Liceu · câte 30 de situații. Ordinea se amestecă la fiecare rundă în capitole sigure, iar consecințele rămân după alegerile care le declanșează.</p></details>
           </div>
+          <p class="privacy-note">Fără cont · Fără reclame · Progres salvat pe dispozitiv</p>
         </section>
 
         <section class="screen game-screen" id="game-screen" aria-labelledby="game-title" hidden>
           <div class="progress-wrap" aria-label="Progresul jocului">
-            <div class="progress-copy"><span id="progress-label">Ziua 1 din 7</span><strong id="progress-percent">14%</strong></div>
-            <progress id="game-progress" max="7" value="1" aria-labelledby="progress-label">1 din 7</progress>
+            <div class="progress-copy"><span id="progress-label">Ziua 1 din 30</span><strong id="progress-percent">3%</strong></div>
+            <progress id="game-progress" max="30" value="1" aria-labelledby="progress-label">1 din 30</progress>
           </div>
 
+          <div class="game-hud">
+          <details class="budget-panel" aria-label="Bugetul tău">
+            <summary class="wallet-summary"><span class="wallet-icon" aria-hidden="true">▣</span><span class="live-total"><span>Bani disponibili</span><strong id="free-amount">770 lei</strong></span><span id="budget-status">în plan</span><span class="wallet-toggle">Detalii <i aria-hidden="true">⌄</i></span></summary>
+            <div class="wallet-details"><h2 id="budget-title">Planul tău</h2>
+              <div class="budget-meter" role="progressbar" aria-label="Bani liberi rămași" aria-valuemin="0" aria-valuemax="770" aria-valuenow="770" aria-valuetext="770 de lei disponibili din 770"><span id="budget-meter-fill"></span></div>
+              <dl class="budget-breakdown">
+                <div><dt>Nevoi</dt><dd id="needs-amount">730 lei</dd></div><div><dt>Țintă</dt><dd id="goal-amount">300 lei</dd></div><div><dt>Dorințe</dt><dd id="wants-amount">0 lei</dd></div><div><dt>Bani protejați</dt><dd id="protected-amount">0 lei</dd></div>
+              </dl><p class="budget-tip">Banii protejați arată cheltuielile evitate, nu un venit în plus.</p>
+            </div>
+          </details>
+<div id="decision-timer" class="decision-timer" hidden aria-label="Timp rămas pentru decizie"><div class="timer-ring"><strong id="timer-value" role="timer" aria-live="off">20s</strong><span>DECIDE</span></div><div class="timer-track" aria-hidden="true"><span id="timer-fill"></span></div></div>
+          </div>
           <div class="game-grid">
+<ol id="day-route" class="sr-only" aria-label="Traseul zilelor"></ol>
             <article class="decision-card" id="decision-card">
               <div class="card-topline">
                 <span class="day-badge" id="day-badge">ZIUA 1</span>
                 <span class="audience-pill" id="audience-pill">LICEU</span>
-                <span class="card-kicker" id="card-kicker">Presiunea grupului</span>
+                <span class="chapter-label" id="chapter-label"></span><span class="card-kicker" id="card-kicker">Presiunea grupului</span>
               </div>
-              <div class="card-icon" id="card-icon" aria-hidden="true">??</div>
-              <h1 id="game-title">Ie?ire cu prietenii</h1>
+              <p class="sr-only" id="timer-status" role="status" aria-live="polite"></p>
+              <div class="card-icon" id="card-icon" aria-hidden="true">🍕</div>
+              <h1 id="game-title">Ieșire cu prietenii</h1>
               <p class="card-story" id="card-story"></p>
+              <div class="scene-art" id="scene-art" aria-hidden="true"><img src="./assets/coin-mascot-zine.webp" alt=""><div class="scene-ticket"><span id="scene-emoji">🎮</span><strong id="scene-label">ALEGERE</strong></div></div>
               <div class="decision-options" id="decision-options" aria-label="Alege ce faci"></div>
+              <div class="timer-expired" id="timer-expired" hidden><h2>Timpul a expirat.</h2><p>Timpul a expirat. Nu s-a cheltuit nimic. Citește situația și încearcă din nou când ești gata.</p><button class="button button-primary" id="retry-decision" type="button" disabled>Reîncerc această zi ↻</button></div>
             </article>
 
-            <aside class="budget-panel" aria-labelledby="budget-title">
-              <div class="budget-panel-title"><h2 id="budget-title">Bonul lunii</h2><span id="budget-status">�n plan</span></div>
-              <div class="live-total"><span>Bani liberi</span><strong id="free-amount">770 lei</strong></div>
-              <div class="budget-meter" role="progressbar" aria-label="Bani liberi rama?i" aria-valuemin="0" aria-valuemax="770" aria-valuenow="770" aria-valuetext="770 de lei disponibili din 770"><span id="budget-meter-fill"></span></div>
-              <dl class="budget-breakdown">
-                <div><dt><i class="dot dot-need"></i> Nevoi</dt><dd id="needs-amount">730 lei</dd></div>
-                <div><dt><i class="dot dot-goal"></i> ?inta</dt><dd id="goal-amount">300 lei</dd></div>
-                <div><dt><i class="dot dot-want"></i> Dorin?e</dt><dd id="wants-amount">0 lei</dd></div>
-                <div><dt><i class="dot dot-safe"></i> Bani proteja?i</dt><dd id="protected-amount">0 lei</dd></div>
-              </dl>
-              <p class="budget-tip"><span aria-hidden="true">?</span> Aceea?i suma ramasa poate ascunde trasee foarte diferite.</p>
-            </aside>
+
           </div>
 
           <section class="feedback-panel" id="feedback-panel" role="region" tabindex="-1" aria-labelledby="feedback-title" aria-describedby="feedback-message feedback-delta" hidden>
-            <span class="feedback-stamp" id="feedback-stamp">ALEGERE INREGISTRATA</span>
+            <span class="feedback-stamp" id="feedback-stamp">✓</span>
             <div>
-              <p class="eyebrow">Ce s-a �nt�mplat</p>
-              <h2 id="feedback-title">Ai c�?tigat timp pentru decizie.</h2>
+              <p class="eyebrow">ALEGERE ÎNREGISTRATĂ</p>
+              <h2 id="feedback-title">Ai câștigat timp pentru decizie.</h2>
               <p id="feedback-message"></p>
               <div class="feedback-delta" id="feedback-delta"></div>
             </div>
@@ -120,8 +97,8 @@
         <section class="screen summary-screen" id="summary-screen" aria-labelledby="summary-title" hidden>
           <div class="summary-hero">
             <div>
-              <p class="eyebrow">Luna s-a �ncheiat</p>
-              <h1 id="summary-title">Ai luat decizii, nu doar ai numarat bani.</h1>
+              <p class="eyebrow">30 / 30 · LUNA ÎNCHEIATĂ</p>
+              <h1 id="summary-title">Ai luat decizii, nu doar ai numărat bani.</h1>
               <p class="lede" id="outcome-description"></p>
             </div>
             <div class="outcome-stamp" id="outcome-stamp"><span>BUGET</span><strong id="outcome-title">ECHILIBRAT</strong></div>
@@ -129,77 +106,85 @@
 
           <div class="summary-grid">
             <section class="result-card" aria-labelledby="result-title">
-              <h2 id="result-title">Rezultatul tau</h2>
-              <div class="result-amount"><span>Total ramas</span><strong id="result-total">0 lei</strong></div>
+              <h2 id="result-title">Rezultatul tău</h2>
+              <div class="result-amount"><span>Total rămas</span><strong id="result-total">0 lei</strong></div>
               <dl class="result-stats">
                 <div><dt>Bani liberi</dt><dd id="result-free">0 lei</dd></div>
-                <div><dt>?inta protejata</dt><dd id="result-goal">0 lei</dd></div>
-                <div><dt>Cheltuieli evitate prin pauza</dt><dd id="result-protected">0 lei</dd></div>
-                <div><dt>Alegeri impulsive</dt><dd id="result-impulse">-</dd></div>
+                <div><dt>Țintă protejată</dt><dd id="result-goal">0 lei</dd></div>
+                <div><dt>Cheltuieli evitate prin pauză</dt><dd id="result-protected">0 lei</dd></div>
+                <div><dt>Alegeri impulsive</dt><dd id="result-impulse">—</dd></div>
               </dl>
-              <p class="result-note">Nu este o nota ?i nu spune nimic despre caracterul tau. Arata doar traseul acestui scenariu fictiv.</p>
+              <p class="result-note">Nu este o notă și nu spune nimic despre caracterul tău. Arată doar traseul acestui scenariu fictiv.</p>
             </section>
 
-            <section class="result-card receipt-card" aria-labelledby="decisions-title">
-              <h2 id="decisions-title">Traseul celor 7 zile</h2>
+            <section class="result-card route-result" aria-labelledby="decisions-title">
+              <h2 id="decisions-title">Traseul celor 30 de zile</h2>
               <ol class="decision-log" id="decision-log"></ol>
             </section>
           </div>
 
+          <section class="comparison-section result-card" aria-labelledby="comparison-title">
+            <p class="eyebrow">O ALTĂ ALEGERE. O ALTĂ LUNĂ.</p>
+            <h2 id="comparison-title">Dacă alegeai altfel?</h2>
+            <p>Schimbă o singură decizie. Recalculăm și efectele ei din restul lunii, fără să modificăm traseul salvat.</p>
+            <label for="compare-day">Ziua de explorat</label><select id="compare-day"></select>
+            <label for="compare-option">O altă alegere</label><select id="compare-option"></select>
+            <div id="comparison-result" class="comparison-result" aria-live="polite"></div>
+          </section>
           <section class="rule-section" aria-labelledby="rule-title">
             <div class="rule-intro">
-              <p class="eyebrow">Din joc �n via?a reala</p>
+              <p class="eyebrow">Din joc în viața reală</p>
               <h2 id="rule-title">Regula 1-1-1</h2>
-              <p>Alege un obiectiv, observa o cheltuiala repetata ?i scrie o fraza care �?i ofera timp sa decizi. Nu introduce date despre venitul familiei.</p>
+              <p>Alege un obiectiv, observă o cheltuială repetată și scrie o frază care îți oferă timp să decizi. Nu introduce date despre venitul familiei.</p>
             </div>
             <form id="rule-form" class="rule-form" novalidate>
               <div class="field">
-                <label for="rule-target"><span>1</span> ?inta mea</label>
-                <input id="rule-target" name="target" type="text" maxlength="80" autocomplete="off" aria-describedby="target-help" aria-errormessage="target-error" placeholder="Ex.: Pastrez 150 de lei pentru excursie">
-                <small id="target-help">O suma sau un obiectiv pe care vrei sa-l protejezi.</small>
+                <label for="rule-target"><span>1</span> Ținta mea</label>
+                <input id="rule-target" name="target" type="text" maxlength="80" autocomplete="off" aria-describedby="target-help target-error" aria-errormessage="target-error" placeholder="Ex.: Păstrez 150 de lei pentru excursie">
+                <small id="target-help">O sumă sau un obiectiv pe care vrei să-l protejezi.</small>
                 <p class="field-error" id="target-error" hidden></p>
               </div>
               <div class="field">
-                <label for="rule-leak"><span>1</span> Cheltuiala repetata</label>
-                <input id="rule-leak" name="leak" type="text" maxlength="80" autocomplete="off" aria-describedby="leak-help" aria-errormessage="leak-error" placeholder="Ex.: Gustari cumparate din graba">
-                <small id="leak-help">Un tipar mic ?i repetat, nu o vina.</small>
+                <label for="rule-leak"><span>1</span> Cheltuiala repetată</label>
+                <input id="rule-leak" name="leak" type="text" maxlength="80" autocomplete="off" aria-describedby="leak-help leak-error" aria-errormessage="leak-error" placeholder="Ex.: Gustări cumpărate din grabă">
+                <small id="leak-help">Un tipar mic și repetat, nu o vină.</small>
                 <p class="field-error" id="leak-error" hidden></p>
               </div>
               <div class="field">
                 <label for="rule-shield"><span>1</span> Fraza mea-scut</label>
-                <input id="rule-shield" name="shield" type="text" maxlength="120" autocomplete="off" aria-describedby="shield-help" aria-errormessage="shield-error" placeholder="Ex.: Revin m�ine dupa ce compar">
-                <small id="shield-help">O propozi?ie care te ajuta sa ceri timp.</small>
+                <input id="rule-shield" name="shield" type="text" maxlength="120" autocomplete="off" aria-describedby="shield-help shield-error" aria-errormessage="shield-error" placeholder="Ex.: Revin mâine după ce compar">
+                <small id="shield-help">O propoziție care te ajută să ceri timp.</small>
                 <p class="field-error" id="shield-error" hidden></p>
               </div>
               <div class="form-actions">
                 <button class="button button-primary" type="submit">Salvez regula</button>
-                <button class="button button-secondary" id="print-button" type="button" disabled>Tiparesc fi?a</button>
+                <button class="button button-secondary" id="print-button" type="button" disabled>Tipăresc fișa</button>
               </div>
               <p class="save-status" id="rule-save-status" role="status"></p>
             </form>
           </section>
 
-          <section class="lesson-strip" aria-label="Ideea principala">
+          <section class="lesson-strip" aria-label="Ideea principală">
             <span aria-hidden="true">24h</span>
-            <blockquote>,O reducere �?i spune ce pre? are produsul azi. Nu �?i spune daca produsul are loc �n planul tau."</blockquote>
+            <blockquote>„O reducere îți spune ce preț are produsul azi. Nu îți spune dacă produsul are loc în planul tău.”</blockquote>
           </section>
         </section>
       </main>
 
       <footer>
-        <p><strong>DECODIFICA BANII</strong> � FIN-HUB ?TEFAN</p>
-        <p>Prototip educa?ional. Datele ram�n pe acest dispozitiv.</p>
+        <p><strong>DECODIFICĂ BANII</strong> · FIN-HUB ȘTEFAN</p>
+        <p>Prototip educațional. Datele rămân pe acest dispozitiv.</p>
       </footer>
     </div>
 
     <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
       <form method="dialog" class="dialog-card" novalidate>
-        <div class="dialog-icon" aria-hidden="true">?</div>
-        <h2 id="reset-title">Reiei jocul de la �nceput?</h2>
-        <p id="reset-description">Alegerile ?i regula 1-1-1 salvate pe acest dispozitiv vor fi ?terse.</p>
+        <div class="dialog-icon" aria-hidden="true">↻</div>
+        <h2 id="reset-title">Reiei jocul de la început?</h2>
+        <p id="reset-description">Alegerile și regula 1-1-1 salvate pe acest dispozitiv vor fi șterse.</p>
         <div class="dialog-actions">
-          <button class="button button-secondary" id="cancel-reset" value="cancel">Pastrez progresul</button>
-          <button class="button button-danger" id="confirm-reset" value="confirm">?terg ?i reiau</button>
+          <button class="button button-secondary" id="cancel-reset" value="cancel" autofocus>Păstrez progresul</button>
+          <button class="button button-danger" id="confirm-reset" value="confirm">Șterg și reiau</button>
         </div>
       </form>
     </dialog>
@@ -208,4 +193,3 @@
     <script type="module" src="./app.js"></script>
   </body>
 </html>
-

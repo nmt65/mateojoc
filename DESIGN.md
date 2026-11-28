@@ -1,82 +1,80 @@
 ---
-version: alpha
+version: zine-30
 colors:
-  ink: "#1B1A35"
-  paper: "#FFFDF7"
-  canvas: "#F2F0FF"
-  primary: "#5145CD"
-  primaryDark: "#372D9B"
-  highlight: "#FFD84D"
-  coral: "#F06465"
-  mint: "#71D5B5"
-  sky: "#69B9E8"
-  line: "#D9D5F2"
+  ink: "#211A2C"
+  mutedInk: "#50627A"
+  canvas: "#D7C4AA"
+  paper: "#F4E6CF"
+  primary: "#D8F238"
+  primaryDark: "#845300"
+  coral: "#FFE0DC"
+  mint: "#C8EEDD"
+  sky: "#D8E9FF"
+  line: "#D8E1EB"
+  answerA: "#BB3845"
+  answerB: "#205DB2"
+  answerC: "#087467"
 typography:
   display:
-    fontFamily: "Arial Rounded MT Bold, Trebuchet MS, system-ui, sans-serif"
-    lineHeight: "1.05"
+    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
+    lineHeight: "1.12"
   body:
-    fontFamily: "Aptos, Segoe UI, system-ui, sans-serif"
-    lineHeight: "1.55"
+    fontFamily: "Segoe UI, system-ui, sans-serif"
+    lineHeight: "1.45"
   data:
     fontFamily: "Cascadia Mono, Consolas, monospace"
-    lineHeight: "1.25"
 rounded:
-  control: "0.875rem"
-  card: "1.5rem"
-  ticket: "0.375rem"
+  control: "0.8125rem"
+  panel: "1.375rem"
 spacing:
-  xs: "0.375rem"
-  sm: "0.75rem"
+  sm: "0.625rem"
   md: "1rem"
   lg: "1.5rem"
-  xl: "2.25rem"
 components:
-  button:
+  answer:
+    minHeight: "5rem"
     radius: "control"
-    minHeight: "3rem"
-  card:
-    radius: "card"
-    borderColor: "line"
-  receipt:
-    radius: "ticket"
-    font: "data"
+  button:
+    minHeight: "3.125rem"
+    radius: "control"
 ---
 
 ## Overview
 
-LUNA TA arata ca o trusa de atelier financiar pentru elevi: plicuri, carduri, bonuri ?i ?tampile, nu ca o aplica?ie bancara ?i nici ca o prezentare infantila. Registrul este de produs, iar semnatura memorabila este bonul viu al bugetului, care se actualizeaza dupa fiecare alegere.
+29 November 2026: direcția finală este un „Money Zine” phone-first inspirat de posterul de referință furnizat de utilizator. Hârtia crem, fâșiile rupte roz/lime, albastrul cobalt, tiparul imperfect și mascota-monedă formează identitatea. Compoziția zilnică urmează posterul: zi, sold și timer supradimensionate, scenă ilustrată, întrebare mare, apoi trei răspunsuri.
 
-Anti-referin?e: dashboard corporativ albastru, mascote kawaii fara rol, gamificare cu puncte/leaderboard, suprafe?e translucide ?i gradient ornamental.
+Reference evidence: Kahoot's official participant-device guide puts questions and answers together on the player's screen (https://support.kahoot.com/hc/en-us/articles/115003197928). Duolingo's official core-tabs redesign explains consistent controls, purposeful illustrations and balancing simplicity with clarity (https://blog.duolingo.com/core-tabs-redesign/). These inform interaction hierarchy; no logos, proprietary artwork, accounts, leaderboards or scoring were copied.
 
 ## Colors
 
-`ink` ?i `paper` formeaza baza lizibila. `primary` este ac?iunea sigura, `highlight` marcheaza informa?ia de �nva?are, `coral` semnaleaza presiune/risc, iar `mint` este rezerva/protec?ie. Culorile sunt �nso?ite de text, icon ?i forma; nu poarta singure sensul.
+Fundal crem texturat, cerneală mov-negru, roz intens, lime acid, albastru cobalt și portocaliu. Literele A/B/C, etichetele complete și costurile suplimentează culoarea; nicio culoare nu indică „răspuns corect”.
 
 ## Typography
 
-Titlurile folosesc o voce rotunjita, directa, asemanatoare materialelor de clasa. Corpul ram�ne sobru ?i u?or de citit. Sumele ?i registrul folosesc monospa?iat pentru a pastra senza?ia de bon ?i alinierea cifrelor.
+Fonturi locale cu acoperire română. Titlurile folosesc Segoe UI Black/Arial Black, fără Impact condensat; corpul folosește Segoe UI. Textul rămâne real în DOM, nu este inclus în imagini.
 
 ## Layout
 
-Pe mobil, o singura coloana ?i un singur card de decizie. Pe desktop, cardul ?i bonul bugetului formeaza doua coloane asimetrice. Spa?ierea are ritm de 6/12/16/24/36 px, iar ac?iunile principale ram�n la �ndem�na degetului fara a fixa pagina pe �nal?imea viewportului.
+Single column at every width; max 500px centered on desktop. Posterul poate derula natural: ierarhia vizuală are prioritate față de înghesuirea tuturor opțiunilor în primul viewport. Bugetul rămâne vizibil, iar detaliile folosesc disclosure nativ.
 
 ## Elevation & Depth
 
-Suprafe?ele statice sunt plate, cu contur gros de cerneala. Umbra scurta ?i dura este rezervata cardului activ ?i butonului principal, ca obiecte care pot fi ,ridicate" de pe masa.
+Short bottom edges on answer tiles and start buttons communicate pressing. Static question panels have a single low bottom edge. No paper, receipt, sticker or sidebar metaphors.
 
 ## Shapes
 
-Cardurile au col?uri mari, controalele col?uri medii, iar bonul are margini zim?ate prin masca vizuala. Cercurile sunt folosite doar pentru numarul zilei ?i stari scurte.
+13px answer controls, 22px question panel, small 36px brand mark. The start-screen coin is the only character element.
 
 ## Components
 
-Butoanele au minimum 48 px, stari hover/focus/active/disabled ?i verb specific. Dialogul de reset folose?te elementul semantic `dialog`, cu focus ini?ial pe anulare. C�mpurile regulii 1-1-1 au etichete persistente, ajutor ?i erori asociate.
+Model B ownership: runtime CSS variables in src/styles.css are canonical. This document mirrors values: ink → --ink, mutedInk → --muted-ink, primaryDark → --primary-dark, answerA/B/C → --answer-a/b/c. Local font variables own typography. Native details owns wallet/settings disclosures; native dialog owns reset.
+
+All answers show full descriptions and immediate costs. Feedback condenses the question and shows explanation, budget effect and next-day action together. The timer remains a persisted real deadline: 20 seconds normally, 200 with extended time, no timer for Gimnaziu. Expiry locks answers and allows retry.
 
 ## Do's and Don'ts
 
-- Folose?te metaforele fizice numai c�nd explica bugetul sau decizia.
-- Pastreaza un singur moment animat: intrarea cardului zilei.
-- Nu transforma rezultatul �ntr-o nota despre caracterul elevului.
-- Nu cere date reale ?i nu afi?a clasamente.
-
+- Design and verify the phone screen first.
+- Put decisions and continuation within easy reach.
+- Keep the seven-day progress indicator and costs visible.
+- Avoid large decorative heroes, desktop sidebars, dense finance dashboards and extra scroll before play.
+- Preserve keyboard operation, native disclosure semantics, reduced motion, text zoom and printable results.

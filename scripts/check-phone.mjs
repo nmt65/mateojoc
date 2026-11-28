@@ -1,0 +1,32 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)(process.argv[2] || 'playwright');
+const browser = await chromium.launch({ headless:true, executablePath:process.argv[3] });
+try {
+  const page = await browser.newPage({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+  await page.goto('http://127.0.0.1:4173');
+  await page.screenshot({ path:'artifacts/phone-home.png', fullPage:true });
+  const entry = await page.locator('#mode-gimnaziu').boundingBox();
+  assert.ok(entry.y+entry.height < 844, 'both modes should be in the first phone viewport');
+  await page.locator('#mode-liceu').click();
+  await page.screenshot({ path:'artifacts/phone-liceu.png',fullPage:true });
+  const last = await page.locator('.option-button').last().boundingBox();
+  console.log('Last answer ends at',last.y+last.height,'px in 844px viewport');
+  assert.ok(last.y+last.height <= 844, 'all first-day answers should fit a normal phone');
+  assert.equal(await page.locator('.wallet-details').isVisible(),false);
+  await page.locator('.wallet-summary').click();
+  assert.equal(await page.locator('.wallet-details').isVisible(),true);
+  await page.locator('.wallet-summary').click();
+  await page.locator('.option-button').nth(1).click();
+  await page.screenshot({ path:'artifacts/phone-feedback.png',fullPage:true });
+  const next=await page.locator('#continue-button').boundingBox();
+  assert.ok(next.y+next.height<=844,'continue stays visible on phone');
+  await page.locator('#continue-button').click();
+  await page.setViewportSize({width:320,height:568});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.locator('.option-button').last().click();
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'text zoom should not overflow horizontally');
+  console.log('Phone layout passed: start choices, all answers, wallet disclosure, feedback CTA, narrow width, text zoom.');
+} finally { await browser.close(); }

@@ -1,38 +1,42 @@
 # LUNA TA
 
-Simulator financiar educa?ional pentru elevi de gimnaziu ?i liceu: 7 zile de alegeri, un buget de 1.800 lei ?i o regula 1-1-1 pe care elevul o poate folosi �n via?a reala.
+Simulator financiar educațional pentru elevi de gimnaziu și liceu: 30 de zile de alegeri, un buget de 1.800 lei și o regulă 1-1-1 pe care elevul o poate folosi în viața reală.
 
-## Func?ii
+## Funcții
 
-- doua trasee: `Gimnaziu` (300 lei, limbaj simplificat) ?i `Liceu` (1.800 lei, alegeri mai complexe);
-- 7 carduri cu situa?ii ?i consecin?e financiare;
-- buget live �mpar?it �n nevoi, ?inta, dorin?e ?i bani proteja?i;
+- două trasee: `Gimnaziu` (300 lei, limbaj simplificat) și `Liceu` (1.800 lei, alegeri mai complexe);
+- 30 de situații în fiecare traseu, cu ordine amestecată și salvată pentru fiecare rundă;
+- consecințe care revin mai târziu: abonamente, costuri de grabă, prevenție și evenimente condiționate;
+- buget live împărțit în nevoi, țintă, dorințe și bani protejați;
 - rezultat final: echilibrat, tensionat sau deficitar;
-- profil descriptiv al impulsivita?ii, fara note sau clasament;
-- Regula 1-1-1 ?i fi?a imprimabila;
+- comparație la final cu o alegere alternativă și recalcularea lunii;
+- profil descriptiv al impulsivității, fără note sau clasament;
+- Regula 1-1-1 și fișă imprimabilă;
 - progres salvat numai pe dispozitiv;
-- PWA instalabil ?i func?ionare offline dupa prima �ncarcare;
-- interfa?a responsive ?i accesibila.
+- PWA instalabil și funcționare offline după prima încărcare;
+- interfață responsive și accesibilă.
 
 ## Dezvoltare
 
 ```bash
+npm run dev
 npm test
 npm run build
 ```
 
-Pentru preview local, serve?te directorul `dist/` printr-un server HTTP static.
+`npm run dev` construiește aplicația și pornește preview-ul la http://127.0.0.1:4173/. După schimbări în surse, rulează `npm run build` și reîncarcă pagina. Fișierele CSS/JS au adrese versionate pentru a evita amestecarea versiunilor în cache; progresul rămâne salvat.
+
+Pentru preview local, servește directorul `dist/` printr-un server HTTP static.
 
 ## Deploy
 
-Repository-ul con?ine `vercel.json`. In Vercel, importa repository-ul ?i pastreaza setarile detectate:
+Repository-ul conține `vercel.json`. În Vercel, importă repository-ul și păstrează setările detectate:
 
 - Build command: `npm run build`
 - Output directory: `dist`
 
-Aplica?ia nu necesita variabile de mediu, baza de date sau servicii externe.
+Aplicația nu necesită variabile de mediu, bază de date sau servicii externe.
 
-## Confiden?ialitate
+## Confidențialitate
 
-Nu se colecteaza nume, e-mailuri, venituri sau alte date personale. Progresul ram�ne �n `localStorage` pe dispozitivul utilizatorului.
-
+Nu se colectează nume, e-mailuri, venituri sau alte date personale. Progresul rămâne în `localStorage` pe dispozitivul utilizatorului.

@@ -49,4 +49,3 @@ test('clear removes saved progress', () => {
   assert.equal(clearProgress(storage), true);
   assert.deepEqual(loadProgress(storage), createInitialState());
 });
-

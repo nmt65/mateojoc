@@ -29,11 +29,23 @@
           <div class="intro-copy">
             <p class="eyebrow">Gimnaziu + Liceu � 7 zile � 1.800 lei</p>
             <h1 id="intro-title">Unde se duc banii c�nd <mark>decizi �n graba?</mark></h1>
-            <p class="lede">In fiecare zi �ntorci un singur card. Alegi �n c�teva secunde, vezi efectul asupra lunii ?i �?i construie?ti propria regula de protec?ie.</p>
-            <div class="intro-actions">
-              <button class="button button-primary" id="start-button" type="button" disabled>Incep provocarea</button>
-              <span class="privacy-note"><span aria-hidden="true">?</span> Fara cont. Fara date personale.</span>
+            <p class="lede">Alege nivelul potrivit. Ambele jocuri au 7 situa?ii scurte ?i te �nva?a aceea?i idee: opre?te-te, compara ?i protejeaza ce conteaza.</p>
+            <div class="mode-picker" aria-labelledby="mode-title">
+              <h2 id="mode-title">Alege jocul tau</h2>
+              <button class="mode-card mode-card-junior" id="mode-gimnaziu" type="button" disabled>
+                <span class="mode-tag">GIMNAZIU</span>
+                <strong>Varianta simpla</strong>
+                <span>300 lei � texte scurte � exemple de zi cu zi</span>
+                <b>Incep jocul <span aria-hidden="true"></span></b>
+              </button>
+              <button class="mode-card mode-card-senior" id="mode-liceu" type="button" disabled>
+                <span class="mode-tag">LICEU</span>
+                <strong>Varianta completa</strong>
+                <span>1.800 lei � alegeri mai complexe � plan lunar</span>
+                <b>Incep jocul <span aria-hidden="true"></span></b>
+              </button>
             </div>
+            <p class="privacy-note"><span aria-hidden="true">?</span> Fara cont. Fara date personale. Progresul ram�ne pe dispozitiv.</p>
           </div>
 
           <figure class="intro-art" aria-hidden="true">
@@ -43,11 +55,11 @@
           <aside class="budget-receipt intro-receipt" aria-label="Bugetul ini?ial fictiv pentru Alex ?i Mara">
             <div class="receipt-pin" aria-hidden="true"></div>
             <p class="receipt-kicker">Buget fictiv / Alex ?i Mara, elevi</p>
-            <div class="receipt-total"><span>START</span><strong>1.800 lei</strong></div>
-            <div class="receipt-line"><span>Nevoi platite</span><b>730 lei</b></div>
-            <div class="receipt-line"><span>?inta laptop</span><b>300 lei</b></div>
-            <div class="receipt-line receipt-emphasis"><span>Liberi pentru alegeri</span><b>770 lei</b></div>
-            <p class="receipt-foot">Scopul nu este sa ram�i cu cei mai mul?i bani. Scopul este sa po?i explica ce ai protejat.</p>
+            <div class="receipt-total"><span>DOUA TRASEE</span><strong>aceea?i idee</strong></div>
+            <div class="receipt-line"><span>Gimnaziu</span><b>300 lei</b></div>
+            <div class="receipt-line"><span>Liceu</span><b>1.800 lei</b></div>
+            <div class="receipt-line receipt-emphasis"><span>Zile de joc</span><b>7 + 7</b></div>
+            <p class="receipt-foot">Nu c�?tiga cine pastreaza cei mai mul?i bani. C�?tiga cine poate explica ce a ales ?i de ce.</p>
           </aside>
 
           <div class="how-it-works" aria-labelledby="how-title">
@@ -70,6 +82,7 @@
             <article class="decision-card" id="decision-card">
               <div class="card-topline">
                 <span class="day-badge" id="day-badge">ZIUA 1</span>
+                <span class="audience-pill" id="audience-pill">LICEU</span>
                 <span class="card-kicker" id="card-kicker">Presiunea grupului</span>
               </div>
               <div class="card-icon" id="card-icon" aria-hidden="true">??</div>

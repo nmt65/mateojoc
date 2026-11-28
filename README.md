@@ -4,6 +4,7 @@ Simulator financiar educa?ional pentru elevi de gimnaziu ?i liceu: 7 zile de ale
 
 ## Func?ii
 
+- doua trasee: `Gimnaziu` (300 lei, limbaj simplificat) ?i `Liceu` (1.800 lei, alegeri mai complexe);
 - 7 carduri cu situa?ii ?i consecin?e financiare;
 - buget live �mpar?it �n nevoi, ?inta, dorin?e ?i bani proteja?i;
 - rezultat final: echilibrat, tensionat sau deficitar;

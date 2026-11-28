@@ -1,4 +1,4 @@
-import { DAYS, applyDecision, continueAfterFeedback, createInitialState, getOutcome } from './game-engine.js';
+import { applyDecision, continueAfterFeedback, createInitialState, getDays, getModeConfig, getOutcome } from './game-engine.js';
 import { clearProgress, loadProgress, saveProgress } from './storage.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -7,10 +7,11 @@ const formatMoney = (value) => money.format(value).replace('RON', 'lei');
 
 const els = {
   intro: $('#intro-screen'), game: $('#game-screen'), summary: $('#summary-screen'),
-  start: $('#start-button'), reset: $('#reset-button'), resetDialog: $('#reset-dialog'),
+  modeGimnaziu: $('#mode-gimnaziu'), modeLiceu: $('#mode-liceu'), reset: $('#reset-button'), resetDialog: $('#reset-dialog'),
   cancelReset: $('#cancel-reset'), confirmReset: $('#confirm-reset'),
   progress: $('#game-progress'), progressLabel: $('#progress-label'), progressPercent: $('#progress-percent'),
   dayBadge: $('#day-badge'), kicker: $('#card-kicker'), icon: $('#card-icon'),
+  audience: $('#audience-pill'),
   gameTitle: $('#game-title'), story: $('#card-story'), options: $('#decision-options'),
   feedback: $('#feedback-panel'), feedbackTitle: $('#feedback-title'), feedbackMessage: $('#feedback-message'),
   feedbackDelta: $('#feedback-delta'), continueButton: $('#continue-button'),
@@ -56,17 +57,19 @@ function setScreen(name) {
 }
 
 function updateBudget() {
+  const config = getModeConfig(state.mode);
   els.free.textContent = formatMoney(state.free);
   els.needs.textContent = formatMoney(state.needsPaid);
   els.goal.textContent = formatMoney(state.goal);
   els.wants.textContent = formatMoney(state.spentWants);
   els.protected.textContent = formatMoney(state.protected);
-  const ratio = Math.max(0, Math.min(100, (state.free / 770) * 100));
+  const ratio = Math.max(0, Math.min(100, (state.free / config.free) * 100));
   els.meter.style.width = `${ratio}%`;
   els.meter.style.background = state.free < 0 ? '#b52e38' : state.free < 150 ? '#7a6100' : '#267a61';
   els.meterTrack.setAttribute('aria-valuenow', String(Math.max(0, state.free)));
-  els.meterTrack.setAttribute('aria-valuetext', `${formatMoney(state.free)} disponibili din 770 lei`);
-  els.budgetStatus.textContent = state.free < 0 ? 'deficit' : state.free < 150 ? 'aten?ie' : '�n plan';
+  els.meterTrack.setAttribute('aria-valuemax', String(config.free));
+  els.meterTrack.setAttribute('aria-valuetext', `${formatMoney(state.free)} disponibili din ${formatMoney(config.free)}`);
+  els.budgetStatus.textContent = state.free < 0 ? 'deficit' : state.free < config.tightThreshold ? 'aten?ie' : '�n plan';
 }
 
 function renderOption(option, index) {
@@ -96,15 +99,18 @@ function renderOption(option, index) {
 
 function renderGame() {
   setScreen('game');
+  const days = getDays(state.mode);
   els.feedback.hidden = true;
   els.options.hidden = false;
-  const card = state.pendingFeedback ? DAYS[state.day - 1] : DAYS[state.day];
+  const card = state.pendingFeedback ? days[state.day - 1] : days[state.day];
   if (!card) return renderSummary();
   const current = card.day;
   els.progress.value = current;
-  els.progressLabel.textContent = `Ziua ${current} din ${DAYS.length}`;
-  els.progressPercent.textContent = `${Math.round((current / DAYS.length) * 100)}%`;
+  els.progress.max = days.length;
+  els.progressLabel.textContent = `Ziua ${current} din ${days.length}`;
+  els.progressPercent.textContent = `${Math.round((current / days.length) * 100)}%`;
   els.dayBadge.textContent = `ZIUA ${current}`;
+  els.audience.textContent = getModeConfig(state.mode).label.toUpperCase();
   els.kicker.textContent = card.kicker;
   els.icon.textContent = card.emoji;
   els.gameTitle.textContent = card.title;
@@ -148,6 +154,7 @@ function choose(option) {
 
 function renderSummary() {
   setScreen('summary');
+  const days = getDays(state.mode);
   const outcome = getOutcome(state);
   els.outcomeTitle.textContent = outcome.title.replace('Buget ', '').toUpperCase();
   els.outcomeDescription.textContent = outcome.description;
@@ -158,7 +165,7 @@ function renderSummary() {
   els.resultProtected.textContent = formatMoney(state.protected);
   els.resultImpulse.textContent = outcome.impulse;
   els.log.replaceChildren(...state.decisions.map((decision) => {
-    const card = DAYS.find((item) => item.id === decision.cardId);
+    const card = days.find((item) => item.id === decision.cardId);
     const item = document.createElement('li');
     for (const value of [`Ziua ${decision.day}`, card?.title ?? 'Alegere', decision.label]) {
       const span = document.createElement('span');
@@ -180,8 +187,8 @@ function render() {
   renderGame();
 }
 
-function startGame() {
-  state = { ...state, started: true };
+function startGame(mode) {
+  state = { ...createInitialState(mode), started: true };
   persist();
   renderGame();
 }
@@ -221,7 +228,8 @@ function saveRule(event) {
   els.ruleStatus.classList.remove('is-error');
 }
 
-els.start.addEventListener('click', startGame);
+els.modeGimnaziu.addEventListener('click', () => startGame('gimnaziu'));
+els.modeLiceu.addEventListener('click', () => startGame('liceu'));
 els.continueButton.addEventListener('click', () => {
   state = continueAfterFeedback(state);
   persist();
@@ -235,7 +243,7 @@ els.ruleForm.addEventListener('submit', saveRule);
 }));
 els.print.addEventListener('click', () => window.print());
 
-[els.start, els.reset, els.continueButton, els.print, els.cancelReset, els.confirmReset].forEach((button) => { button.disabled = false; });
+[els.modeGimnaziu, els.modeLiceu, els.reset, els.continueButton, els.print, els.cancelReset, els.confirmReset].forEach((button) => { button.disabled = false; });
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();

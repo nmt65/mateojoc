@@ -10,6 +10,7 @@ test('static app exposes the complete game shell and PWA assets', async () => {
   for (const id of ['app', 'game-screen', 'summary-screen', 'reset-dialog', 'toast-region']) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
+  for (const id of ['mode-gimnaziu', 'mode-liceu']) assert.match(html, new RegExp(`id=["']${id}["']`));
   assert.match(html, /LUNA TA/);
   assert.match(html, /Gimnaziu \+ Liceu/);
   assert.match(html, /Alex ?i Mara/);

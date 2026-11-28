@@ -6,6 +6,7 @@ import {
   continueAfterFeedback,
   createInitialState,
   getOutcome,
+  getDays,
   validateState,
 } from '../src/game-engine.js';
 
@@ -16,6 +17,23 @@ test('initial state matches the fictional student budget from the brief', () => 
   assert.equal(state.goal, 300);
   assert.equal(state.free, 770);
   assert.equal(state.day, 0);
+});
+
+test('middle-school mode uses a smaller budget and simpler seven-day path', () => {
+  const state = createInitialState('gimnaziu');
+  assert.equal(state.total, 300);
+  assert.equal(state.free, 100);
+  assert.equal(state.goal, 80);
+  assert.equal(getDays('gimnaziu').length, 7);
+  const chosen = applyDecision(state, 'gym-snack-small');
+  assert.equal(chosen.free, 93);
+  assert.equal(chosen.protected, 8);
+});
+
+test('middle-school mode also has a legal deficit path', () => {
+  const path = ['gym-snack-buy', 'gym-game-buy', 'gym-school-fancy', 'gym-friends-buy', 'gym-cards-buy', 'gym-trip-fast', 'gym-surprise-pay'];
+  const state = path.reduce((current, optionId) => continueAfterFeedback(applyDecision(current, optionId)), createInitialState('gimnaziu'));
+  assert.equal(getOutcome(state).status, 'deficitar');
 });
 
 test('buying now deducts the full cost and records an impulsive choice', () => {

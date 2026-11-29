@@ -36,11 +36,40 @@ let expired = false;
 let announcedSecond = null;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motion = new Set();
+const numberMotion = new Map();
+
+function finishNumbers() {
+  for (const [node, { frame, target }] of numberMotion) {
+    cancelAnimationFrame(frame);
+    node.textContent = formatMoney(target);
+  }
+  numberMotion.clear();
+}
+
+function showAmount(node, target, animated) {
+  const previous = Number(node.dataset.amount);
+  node.dataset.amount = String(target);
+  if (!animated || reducedMotion.matches || !Number.isFinite(previous) || previous === target) {
+    node.textContent = formatMoney(target);
+    return;
+  }
+  const started = performance.now();
+  const entry = { target, frame: 0 };
+  const tick = now => {
+    const progress = Math.min(1, (now - started) / 720);
+    const eased = 1 - (1 - progress) ** 3;
+    node.textContent = formatMoney(Math.round(previous + (target - previous) * eased));
+    if (progress < 1) entry.frame = requestAnimationFrame(tick);
+    else numberMotion.delete(node);
+  };
+  numberMotion.set(node, entry);
+  entry.frame = requestAnimationFrame(tick);
+}
 
 function clearMotion() {
+  finishNumbers();
   for (const animation of motion) animation.cancel();
   motion.clear();
-  document.querySelectorAll('.slide-outgoing').forEach(node => node.remove());
 }
 
 function animateView(node, frames, options) {
@@ -49,50 +78,63 @@ function animateView(node, frames, options) {
   motion.add(animation);
   animation.finished.catch(() => {}).finally(() => {
     motion.delete(animation);
-    if (node.classList.contains('slide-outgoing')) node.remove();
   });
 }
 
 // State and the decision clock update immediately; motion never gates a choice.
 function changeSlide(update, kind = 'day') {
   clearMotion();
-  const previous = document.querySelector('.screen:not([hidden])');
-  let outgoing;
-  if (!reducedMotion.matches && previous?.animate) {
-    const rect = previous.getBoundingClientRect();
-    outgoing = previous.cloneNode(true);
-    outgoing.classList.add('slide-outgoing');
-    outgoing.inert = true;
-    outgoing.setAttribute('aria-hidden', 'true');
-    outgoing.querySelector('#budget-status')?.setAttribute('hidden', '');
-    for (const node of [outgoing, ...outgoing.querySelectorAll('[id]')]) node.removeAttribute('id');
-    Object.assign(outgoing.style, { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px` });
-    // Mount after rendering so the decorative clone cannot match app selectors.
-  }
+  const previousScreen = document.body.dataset.screen;
+  const previousFree = Number(els.free.dataset.amount);
   update();
   const incoming = document.querySelector('.screen:not([hidden])');
-  if (outgoing) {
-    document.body.append(outgoing);
-    animateView(outgoing, [{ clipPath: 'inset(0 0% 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 340 });
+  if (reducedMotion.matches) {
+    animateView(incoming, [{ opacity: .85 }, { opacity: 1 }], { duration: 100 });
+    return;
   }
-  animateView(incoming, reducedMotion.matches
-    ? [{ opacity: .8 }, { opacity: 1 }]
-    : [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }],
-  { duration: reducedMotion.matches ? 90 : 340 });
-  if (reducedMotion.matches) return;
+  const coin = $('#scene-art img');
   if (kind === 'feedback') {
-    animateView(els.feedbackDelta, [{ scale: '.96', opacity: .3 }, { scale: '1', opacity: 1 }], { duration: 300 });
-    animateView(els.free, [{ color: 'var(--pink)' }, { color: 'var(--ink)' }], { duration: 500 });
+    // Feedback unfolds in place; the wallet and question keep their bearings.
+    animateView(els.feedback, [{ opacity: 0, translate: '0 18px', scale: '.98' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 520 });
+    animateView($('#decision-card'), [{ opacity: 1 }, { opacity: .58 }], { duration: 420 });
+    animateView($('#feedback-stamp'), [{ rotate: '-35deg', scale: '.6', opacity: 0 }, { rotate: '0deg', scale: '1', opacity: 1 }], { duration: 600 });
+    const spent = state.free < previousFree;
+    animateView(coin, spent
+      ? [{ rotate: '0deg', translate: '0 0' }, { rotate: '-12deg', translate: '0 9px', offset: .35 }, { rotate: '3deg', translate: '0 -3px', offset: .7 }, { rotate: '0deg', translate: '0 0' }]
+      : [{ rotate: '0deg', translate: '0 0' }, { rotate: '10deg', translate: '0 -22px', offset: .4 }, { rotate: '-4deg', translate: '0 -5px', offset: .75 }, { rotate: '0deg', translate: '0 0' }], { duration: 1050 });
+    animateView(els.free, [{ color: spent ? 'var(--pink)' : 'var(--cobalt)' }, { color: 'var(--ink)' }], { duration: 900 });
   } else if (incoming === els.game) {
-    // Animate the printed contents while keeping the answer hit areas stable.
+    const entrance = previousScreen !== 'game';
+    const variant = entrance ? 'welcome' : ['drift', 'settle', 'turn'][state.day % 3];
+    incoming.dataset.transition = variant;
+    const frames = variant === 'welcome'
+      ? [{ opacity: 0, scale: '.94', translate: '0 20px' }, { opacity: 1, scale: '1', translate: '0 0' }]
+      : variant === 'drift'
+        ? [{ opacity: 0, translate: '22px 6px' }, { opacity: 1, translate: '0 0' }]
+        : variant === 'settle'
+          ? [{ opacity: 0, scale: '.965', translate: '0 22px' }, { opacity: 1, scale: '1', translate: '0 0' }]
+          : [{ opacity: 0, rotate: '-1.2deg', translate: '-16px 10px' }, { opacity: 1, rotate: '0deg', translate: '0 0' }];
+    animateView($('#decision-card'), frames, { duration: 620 });
+    animateView($('.progress-wrap'), [{ opacity: .5, translate: '0 -5px' }, { opacity: 1, translate: '0 0' }], { duration: 380 });
+    if (entrance) animateView($('.game-hud'), [{ opacity: 0, translate: '0 -12px' }, { opacity: 1, translate: '0 0' }], { duration: 500 });
+    // The coin rolls, hops or greets; each gesture has a soft landing.
+    const coinFrames = variant === 'drift'
+      ? [{ translate: '-35px 0', rotate: '-24deg', opacity: 0 }, { translate: '0 -8px', rotate: '5deg', opacity: 1, offset: .65 }, { translate: '0 0', rotate: '0deg', opacity: 1 }]
+      : variant === 'settle'
+        ? [{ translate: '0 25px', scale: '.9', opacity: 0 }, { translate: '0 -14px', scale: '1.02', opacity: 1, offset: .55 }, { translate: '0 0', scale: '1', opacity: 1 }]
+        : [{ rotate: '-13deg', opacity: 0 }, { rotate: '9deg', opacity: 1, offset: .4 }, { rotate: '-4deg', opacity: 1, offset: .7 }, { rotate: '0deg', opacity: 1 }];
+    animateView(coin, coinFrames, { duration: 1200 });
     els.options.querySelectorAll('.option-button').forEach((button, index) => {
       for (const content of button.children) animateView(content,
-        [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }],
-        { duration: 240, delay: 70 + index * 45, fill: 'backwards' });
+        [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 400, delay: 100 + index * 65, fill: 'backwards' });
     });
-    animateView($('#scene-art img'), [{ rotate: '-7deg' }, { rotate: '0deg' }], { duration: 420 });
+    animateView($('.scene-ticket'), [{ scale: '.94', opacity: .4 }, { scale: '1', opacity: 1 }], { duration: 700 });
   } else if (incoming === els.summary) {
-    animateView(els.outcomeStamp, [{ scale: '1.08', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 360 });
+    animateView(incoming, [{ opacity: 0, scale: '.97' }, { opacity: 1, scale: '1' }], { duration: 650 });
+    animateView(els.outcomeStamp, [{ scale: '1.15', rotate: '-5deg', opacity: 0 }, { scale: '1', rotate: '0deg', opacity: 1 }], { duration: 800, delay: 100, fill: 'backwards' });
+  } else {
+    animateView(incoming, [{ opacity: 0, translate: '0 -12px' }, { opacity: 1, translate: '0 0' }], { duration: 500 });
   }
 }
 
@@ -171,13 +213,14 @@ function setScreen(name) {
   els.summary.hidden = name !== 'summary';
 }
 
-function updateBudget() {
+function updateBudget(animated = false) {
+  finishNumbers();
   const config = getModeConfig(state.mode);
-  els.free.textContent = formatMoney(state.free);
-  els.needs.textContent = formatMoney(state.needsPaid);
-  els.goal.textContent = formatMoney(state.goal);
-  els.wants.textContent = formatMoney(state.spentWants);
-  els.protected.textContent = formatMoney(state.protected);
+  showAmount(els.free, state.free, animated);
+  showAmount(els.needs, state.needsPaid, animated);
+  showAmount(els.goal, state.goal, animated);
+  showAmount(els.wants, state.spentWants, animated);
+  showAmount(els.protected, state.protected, animated);
   const ratio = Math.max(0, Math.min(100, (state.free / config.free) * 100));
   els.meter.style.width = `${ratio}%`;
   els.meter.style.background = state.free < 0 ? '#b52e38' : state.free < config.tightThreshold ? '#7a6100' : '#267a61';
@@ -276,7 +319,7 @@ function showFeedback(option, shouldFocus = true) {
   if (!parts.length) parts.push('Bugetul nu se schimbă azi.');
   els.feedbackDelta.textContent = parts.join(' · ');
   els.continueButton.textContent = state.completed ? 'Văd rezultatul' : `Trec la ziua ${state.day + 1}`;
-  updateBudget();
+  updateBudget(shouldFocus);
   if (shouldFocus) requestAnimationFrame(() => { els.feedback.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); });
 }
 

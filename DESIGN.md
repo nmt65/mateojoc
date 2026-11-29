@@ -73,9 +73,9 @@ All answers show full descriptions and immediate costs. Feedback condenses the q
 
 ## Motion
 
-Slide changes use a 340ms paper wipe: complementary clipping regions replace the outgoing view with the incoming view from right to left, keeping text layers separate and the paper texture continuous. Answer contents appear in order with 45ms spacing, while their controls retain their layout. The coin tilts once on each new decision; feedback emphasizes the budget change, and the final result stamp settles once. There are no additional looping animations.
+The wallet stays anchored as days change. A 620ms soft entrance cycles through drift, settle and slight turn gestures; the welcome and final result have distinct scale entrances. Feedback unfolds locally over 520ms. No clipping wipe or duplicated outgoing pages. Answer contents appear 65ms apart; their controls retain their layout. The coin greets on the start screen, then rolls, hops or waves over 1200ms on new days and reacts differently to spending versus keeping money. All gestures finish; there are no additional loops.
 
-Web Animations API owns these short sequences without delaying state updates, persistence or the real deadline. Interrupted sequences cancel and remove their inert, aria-hidden outgoing snapshot. Snapshots carry no duplicate IDs. Reduced motion uses only a 90ms opacity change; changing the preference, hiding the page or printing cancels active motion. Browsers without the animation API change views immediately.
+Web Animations API owns these sequences without delaying state updates, persistence or the real deadline. Changed balances count toward their saved amount over 720ms with deceleration; budget meter width follows the same timing. Interruption, backgrounding and printing settle numbers immediately to the true value. Reduced motion uses only a 100ms opacity change and immediate final numbers; changing the preference cancels active motion. Browsers without the animation API change views immediately.
 
 Verification: `scripts/check-motion.mjs` exercises both motion preferences through all 30 days, duplicate clicks, reset, reload, keyboard focus, deadline continuity and 320/390/1440px layouts. Invoke it like the existing browser scripts with an optional Playwright module path and browser executable path.
 

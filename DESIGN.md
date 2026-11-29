@@ -71,6 +71,14 @@ Model B ownership: runtime CSS variables in src/styles.css are canonical. This d
 
 All answers show full descriptions and immediate costs. Feedback condenses the question and shows explanation, budget effect and next-day action together. The timer remains a persisted real deadline: 20 seconds normally, 200 with extended time, no timer for Gimnaziu. Expiry locks answers and allows retry.
 
+## Motion
+
+Slide changes use a 340ms paper wipe: complementary clipping regions replace the outgoing view with the incoming view from right to left, keeping text layers separate and the paper texture continuous. Answer contents appear in order with 45ms spacing, while their controls retain their layout. The coin tilts once on each new decision; feedback emphasizes the budget change, and the final result stamp settles once. There are no additional looping animations.
+
+Web Animations API owns these short sequences without delaying state updates, persistence or the real deadline. Interrupted sequences cancel and remove their inert, aria-hidden outgoing snapshot. Snapshots carry no duplicate IDs. Reduced motion uses only a 90ms opacity change; changing the preference, hiding the page or printing cancels active motion. Browsers without the animation API change views immediately.
+
+Verification: `scripts/check-motion.mjs` exercises both motion preferences through all 30 days, duplicate clicks, reset, reload, keyboard focus, deadline continuity and 320/390/1440px layouts. Invoke it like the existing browser scripts with an optional Playwright module path and browser executable path.
+
 ## Do's and Don'ts
 
 - Design and verify the phone screen first.

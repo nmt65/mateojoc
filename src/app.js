@@ -34,6 +34,71 @@ let installPrompt = null;
 let clockInterval = null;
 let expired = false;
 let announcedSecond = null;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motion = new Set();
+
+function clearMotion() {
+  for (const animation of motion) animation.cancel();
+  motion.clear();
+  document.querySelectorAll('.slide-outgoing').forEach(node => node.remove());
+}
+
+function animateView(node, frames, options) {
+  if (!node?.animate) return;
+  const animation = node.animate(frames, { easing: 'cubic-bezier(0.16, 1, 0.3, 1)', ...options });
+  motion.add(animation);
+  animation.finished.catch(() => {}).finally(() => {
+    motion.delete(animation);
+    if (node.classList.contains('slide-outgoing')) node.remove();
+  });
+}
+
+// State and the decision clock update immediately; motion never gates a choice.
+function changeSlide(update, kind = 'day') {
+  clearMotion();
+  const previous = document.querySelector('.screen:not([hidden])');
+  let outgoing;
+  if (!reducedMotion.matches && previous?.animate) {
+    const rect = previous.getBoundingClientRect();
+    outgoing = previous.cloneNode(true);
+    outgoing.classList.add('slide-outgoing');
+    outgoing.inert = true;
+    outgoing.setAttribute('aria-hidden', 'true');
+    outgoing.querySelector('#budget-status')?.setAttribute('hidden', '');
+    for (const node of [outgoing, ...outgoing.querySelectorAll('[id]')]) node.removeAttribute('id');
+    Object.assign(outgoing.style, { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px` });
+    // Mount after rendering so the decorative clone cannot match app selectors.
+  }
+  update();
+  const incoming = document.querySelector('.screen:not([hidden])');
+  if (outgoing) {
+    document.body.append(outgoing);
+    animateView(outgoing, [{ clipPath: 'inset(0 0% 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 340 });
+  }
+  animateView(incoming, reducedMotion.matches
+    ? [{ opacity: .8 }, { opacity: 1 }]
+    : [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }],
+  { duration: reducedMotion.matches ? 90 : 340 });
+  if (reducedMotion.matches) return;
+  if (kind === 'feedback') {
+    animateView(els.feedbackDelta, [{ scale: '.96', opacity: .3 }, { scale: '1', opacity: 1 }], { duration: 300 });
+    animateView(els.free, [{ color: 'var(--pink)' }, { color: 'var(--ink)' }], { duration: 500 });
+  } else if (incoming === els.game) {
+    // Animate the printed contents while keeping the answer hit areas stable.
+    els.options.querySelectorAll('.option-button').forEach((button, index) => {
+      for (const content of button.children) animateView(content,
+        [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 240, delay: 70 + index * 45, fill: 'backwards' });
+    });
+    animateView($('#scene-art img'), [{ rotate: '-7deg' }, { rotate: '0deg' }], { duration: 420 });
+  } else if (incoming === els.summary) {
+    animateView(els.outcomeStamp, [{ scale: '1.08', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 360 });
+  }
+}
+
+reducedMotion.addEventListener('change', clearMotion);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearMotion(); });
+window.addEventListener('beforeprint', clearMotion);
 
 function stopClock() {
   window.clearInterval(clockInterval);
@@ -224,7 +289,7 @@ function choose(option) {
   if (next === state) { resolving = false; return; }
   state = next;
   persist();
-  showFeedback(option);
+  changeSlide(() => showFeedback(option), 'feedback');
   resolving = false;
 }
 
@@ -299,18 +364,19 @@ function render() {
 }
 
 function startGame(mode) {
+  if (state.started) return;
   const random = new Uint32Array(1);
   crypto.getRandomValues(random);
   state = { ...createInitialState(mode, random[0] || 1), started: true, extraTime: $('#extra-time').checked };
   persist();
-  renderGame();
+  changeSlide(renderGame);
 }
 
 function resetGame() {
   clearProgress(storage);
   state = createInitialState();
   els.resetDialog.close();
-  setScreen('intro');
+  changeSlide(() => setScreen('intro'));
   window.scrollTo({ top: 0, behavior: 'auto' });
   focusHeading('#intro-title');
 }
@@ -344,15 +410,16 @@ els.modeGimnaziu.addEventListener('click', () => startGame('gimnaziu'));
 els.retryDecision.addEventListener('click', () => {
   if (!expired || state.pendingFeedback || state.completed) return;
   state = { ...state, clock: null };
-  renderGame();
+  changeSlide(renderGame);
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tickClock(); });
 window.addEventListener('pageshow', () => tickClock());
 els.modeLiceu.addEventListener('click', () => startGame('liceu'));
 els.continueButton.addEventListener('click', () => {
+  if (!state.pendingFeedback) return;
   state = continueAfterFeedback(state);
   persist();
-  state.completed ? renderSummary() : renderGame();
+  changeSlide(() => state.completed ? renderSummary() : renderGame());
 });
 els.reset.addEventListener('click', () => els.resetDialog.showModal());
 els.confirmReset.addEventListener('click', (event) => { event.preventDefault(); resetGame(); });
